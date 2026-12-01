@@ -1,58 +1,184 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Studio Pointe Apartments
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Web application and property management portal for **Studio Pointe Apartments** (`915 N Wilton Place, Los Angeles, CA 90038`), built with **Laravel 13** and **React 19** (Vite + Tailwind CSS v4).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Backend
+- **PHP** `^8.3`
+- **Laravel Framework** `^13.17`
+- **Database**: SQLite (default via `.env.example`; configurable for MySQL/PostgreSQL)
+- **Testing & Code Style**: PHPUnit `^12.5`, Laravel Pint `^1.27`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Frontend
+- **React** `^19.3` & **React Router DOM** `^7.18`
+- **Vite** `^8.0` with `laravel-vite-plugin` `^3.1`
+- **Tailwind CSS** `^4.3` (`@tailwindcss/vite`)
+- **UI & Visualization**: Lucide React, React Icons, Framer Motion / Motion, Recharts
+- **Mapping**: Leaflet `^1.9` (OpenStreetMap tiles)
+- **Rich Text Editor**: TipTap `^3.35`
+- **HTTP Client**: Axios `^1.21`
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Features
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Public Website (SPA)
+- **Property Showcase**: Home (`/`), About (`/about`), Photo Gallery (`/gallery`), and Contact (`/contact`) pages.
+- **Interactive Neighborhood Map (`/neighborhood`)**: Leaflet-powered map with category filtering across destinations (Culture & Dining, Shopping Centers, Parks & Recreation, Subway & Transit, Schools & Colleges, Hospitals, Military Bases, and Airports).
+- **Community Blog (`/blog`, `/blog/:slug`)**: Public articles with view tracking, authenticated likes and comments, and automatic publishing of scheduled posts when `scheduled_at` is reached.
+- **Contact & Tour Inquiries**: Rate-limited inquiry submission (`POST /api/inquiries`) that persists records, logs email history, and dispatches notifications to active recipients.
+- **User Accounts (`/login`, `/register`)**: Session-based registration and login for resident/visitor blog interactions.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Admin Portal (`/admin`)
+- **Authentication & Security**: Dedicated admin login (`/admin/login`) and password management (`/admin/change-password`) protected by `auth` and `admin` middleware.
+- **Analytics Dashboard (`/admin/dashboard`)**: Overview of blog statuses (published, scheduled, draft), engagement totals (views, likes, comments), unread inquiries, user counts, 7-day engagement trend charts, and category breakdowns.
+- **Blog Management (`/admin/blogs`)**: Create, edit, schedule, and delete blog posts using the TipTap rich-text editor.
+- **Email History (`/admin/emails`)**: View inbound inquiries, track delivery status, mark messages as read, and resend failed/logged notifications.
+- **Recipient Management (`/admin/email-recipients`)**: Add, edit, toggle active status, and remove notification recipients.
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Project Structure
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+├── app/
+│   ├── Console/Commands/       # Custom Artisan commands (e.g., neighborhood:setup)
+│   ├── Http/Controllers/       # Public, Auth, and Admin API controllers
+│   ├── Http/Middleware/        # Custom middleware (e.g., admin guard)
+│   └── Models/                 # Eloquent models (Blog, Property, Inquiry, EmailHistory, etc.)
+├── database/
+│   ├── migrations/             # Schema definitions
+│   └── seeders/                # AdminUserSeeder, PropertySeeder, EmailRecipientSeeder
+├── resources/
+│   ├── css/                    # Tailwind CSS entry
+│   ├── js/
+│   │   ├── admin/              # Admin dashboard & management React views
+│   │   ├── components/         # Shared UI & RichTextEditor components
+│   │   ├── context/            # AuthContext
+│   │   ├── pages/              # Public SPA pages
+│   │   ├── services/           # Axios API wrapper
+│   │   └── app.jsx             # React Router entrypoint
+│   └── views/app.blade.php     # SPA root template
+├── routes/web.php              # API routes (/api/*, /api/admin/*) & SPA fallback
+└── tests/                      # PHPUnit Feature & Unit tests
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Getting Started
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Prerequisites
+- **PHP** >= 8.3 (with SQLite/PDO extensions enabled)
+- **Composer**
+- **Node.js** & **npm**
 
-## Code of Conduct
+### Quick Setup
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Run the built-in Composer setup script:
 
-## Security Vulnerabilities
+```bash
+composer run setup
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+This installs PHP dependencies, creates `.env` from `.env.example` if missing, generates an application key, runs database migrations, installs npm packages, and builds frontend assets.
+
+### Manual Setup
+
+1. **Install dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
+
+2. **Configure environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Review `.env` for database, mail (`MAIL_MAILER`, `MAIL_FROM_ADDRESS`, etc.), and optional map tile settings (`VITE_MAP_TILE_URL`, `VITE_MAP_TILE_ATTRIBUTION`).
+
+3. **Run database migrations**
+   If using SQLite, ensure `database/database.sqlite` exists, then run:
+   ```bash
+   php artisan migrate
+   ```
+
+4. **Seed initial data (optional)**
+   ```bash
+   php artisan db:seed --class=AdminUserSeeder
+   php artisan db:seed --class=PropertySeeder
+   php artisan db:seed --class=EmailRecipientSeeder
+   ```
+   > **Security Note:** `AdminUserSeeder` creates a default admin account (`admin@Studio-Pointe.com` / `password`). Change this password immediately via `/admin/change-password` in any shared or production environment.
+
+5. **Link storage (for uploaded media)**
+   ```bash
+   php artisan storage:link
+   ```
+
+6. **Build frontend assets**
+   ```bash
+   npm run build
+   ```
+
+---
+
+## Running Locally
+
+Start the Laravel development environment:
+
+```bash
+composer run dev
+```
+
+Or run the backend and Vite dev server separately:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+---
+
+## Testing & Code Formatting
+
+Run the PHPUnit test suite:
+
+```bash
+composer test
+```
+
+Format PHP code with Laravel Pint:
+
+```bash
+vendor/bin/pint
+```
+
+---
+
+## API Overview
+
+All application routes are defined in [`routes/web.php`](routes/web.php):
+
+- **User Auth (`/api/auth`)**: `POST /register`, `POST /login`, `GET /me`, `POST /logout`
+- **Public API (`/api`)**:
+  - `GET /properties`
+  - `GET /blogs`, `GET /blogs/{slug}`
+  - `POST /blogs/{slug}/view`, `GET /blogs/{slug}/comments`
+  - `POST /blogs/{slug}/like`, `POST /blogs/{slug}/comments` *(authenticated)*
+  - `POST /inquiries` *(throttled: 5 requests/minute)*
+- **Admin API (`/api/admin`)** *(requires `auth` + `admin`)*:
+  - `POST /login` *(guest)*, `GET /me`, `POST /logout`, `POST /change-password`
+  - `GET /dashboard-stats`
+  - `GET|POST /blogs`, `GET|POST|DELETE /blogs/{blog}`
+  - `GET /email-history`, `PATCH /email-history/{email}/read`, `POST /email-history/{email}/resend`
+  - `GET|POST /email-recipients`, `PUT|DELETE /email-recipients/{recipient}`, `PATCH /email-recipients/{recipient}/toggle`
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project uses the Laravel framework, which is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
