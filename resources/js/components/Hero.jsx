@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -7,8 +7,6 @@ import {
   useTransform,
   useSpring,
   useReducedMotion,
-  useMotionTemplate,
-  cubicBezier,
 } from "motion/react";
 
 import {
@@ -21,17 +19,24 @@ import {
   Bath,
   Square,
   CalendarDays,
+  Pause,
+  Play,
 } from "lucide-react";
 
 // PROPERTY IMAGES
-import hero from "../../images/sphero.png";
+import hero from "../../images/studio-pointe-exterior.webp";
+import heroWide from "../../images/studio-pointe-exterior-desktop.webp";
+import heroPanorama from "../../images/studio-pointe-exterior-panorama.webp";
 import hero1 from "../../images/1BR New Pictures/5.webp";
 import hero2 from "../../images/1BR Unit/13.webp";
 
-import cloud from "../../video/clhero.mp4";
+import cloud from "../../images/studio-pointe-cloud.webp";
+import birds from "../../images/studio-pointe-birds.gif";
+import birdsStill from "../../images/studio-pointe-birds-still.webp";
+
+import "../../css/hero.css";
 
 const EASE = [0.22, 1, 0.36, 1];
-const SCROLL_EASE = cubicBezier(0.65, 0, 0.35, 1);
 
 /* Soft spring used to smooth every scroll-linked value */
 const SMOOTH_SPRING = {
@@ -44,16 +49,15 @@ const SMOOTH_SPRING = {
 /* Page-load entrance for the hero text */
 const heroStagger = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.14, delayChildren: 0.25 } },
+  show: { transition: { staggerChildren: 0.10, delayChildren: 0.08 } },
 };
 
 const heroItem = {
-  hidden: { opacity: 0, y: 40, filter: "blur(10px)" },
+  hidden: { opacity: 0, y: 16 },
   show: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 1.1, ease: EASE },
+    transition: { duration: 0.78, ease: EASE },
   },
 };
 
@@ -376,66 +380,10 @@ function ContactInformation() {
 ============================================ */
 
 export default function Hero() {
-  const sectionRef = useRef(null);
   const experienceRef = useRef(null);
+  const [skyPaused, setSkyPaused] = useState(false);
 
   const reducedMotion = useReducedMotion();
-
-  /* MAIN HERO SCROLL ANIMATION */
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
-
-  const progress = useSpring(scrollYProgress, SMOOTH_SPRING);
-
-  /* Frame: full screen -> floating rounded card */
-  const frameRange = [0.12, 0.75];
-  const frameEase = { ease: SCROLL_EASE };
-
-  const frameScale = useTransform(progress, frameRange, [1, 0.74], frameEase);
-  const frameY = useTransform(progress, frameRange, ["0%", "-9%"], frameEase);
-  const frameRadius = useTransform(progress, frameRange, [0, 48], frameEase);
-  const frameShadow = useTransform(
-    progress,
-    frameRange,
-    [
-      "0px 0px 0px rgba(41,45,27,0)",
-      "0px 40px 90px rgba(41,45,27,0.28)",
-    ],
-    frameEase
-  );
-
-  /* Image: slow cinematic push-in, then settles back */
-  const imageScale = useTransform(progress, [0, 0.45, 1], [1, 1.14, 1.02]);
-  const cloudY = useTransform(progress, [0, 1], [0, -40]);
-  const shadeOpacity = useTransform(progress, [0, 0.5], [1, 0.3]);
-
-  /* Text: each layer leaves at its own speed */
-  const eyebrowY = useTransform(progress, [0, 0.38], [0, -60]);
-  const headlineY = useTransform(progress, [0, 0.38], [0, -120]);
-  const headlineScale = useTransform(progress, [0, 0.38], [1, 0.92]);
-  const bodyY = useTransform(progress, [0, 0.38], [0, -180]);
-  const textOpacity = useTransform(progress, [0.04, 0.32], [1, 0]);
-  const textBlur = useTransform(progress, [0.04, 0.32], [0, 12]);
-  const textFilter = useMotionTemplate`blur(${textBlur}px)`;
-  const textVisibility = useTransform(progress, (value) =>
-    value > 0.33 ? "hidden" : "visible"
-  );
-
-  /* Closing caption: lines rise out of a mask */
-  const captionOpacity = useTransform(progress, [0.55, 0.72], [0, 1]);
-  const captionEyebrowY = useTransform(progress, [0.55, 0.78], [24, 0]);
-  const captionTitleY = useTransform(
-    progress,
-    [0.6, 0.88],
-    ["110%", "0%"],
-    frameEase
-  );
-
-  /* Thin progress line */
-  const progressOpacity = useTransform(progress, [0, 0.05, 0.9, 1], [0, 1, 1, 0]);
 
   /* EXPERIENCE SECTION SCROLL ANIMATION */
 
@@ -495,147 +443,124 @@ export default function Hero() {
     });
   };
 
-  /* Scroll-linked style for one text layer */
-  const textLayer = (y, extra = {}) =>
-    reducedMotion
-      ? undefined
-      : { y, opacity: textOpacity, filter: textFilter, ...extra };
-
   return (
     <>
       {/* ============================================
           HERO SECTION
       ============================================ */}
 
-      <section
-        ref={sectionRef}
-        className="relative bg-[#F9F7F2] text-[#292D1B]"
-        style={{ height: reducedMotion ? "auto" : "260svh" }}
-      >
-        <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
-          <motion.div
-            style={reducedMotion ? undefined : {
-              scale: frameScale,
-              y: frameY,
-              borderRadius: frameRadius,
-              boxShadow: frameShadow,
-            }}
-            className="relative isolate h-full w-full overflow-hidden bg-[#BBD1DF] will-change-transform"
+      <section aria-labelledby="studio-pointe-hero-title" className="studio-hero relative isolate overflow-hidden text-[#242c25]">
+        <motion.div
+          variants={heroStagger}
+          initial={reducedMotion ? false : "hidden"}
+          animate="show"
+          className="studio-hero-copy"
+        >
+          <motion.p variants={heroItem} className="studio-hero-eyebrow mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.17em] text-[#42503f] lg:gap-3 lg:tracking-[0.22em] lg:text-[#fff2dc] xl:mb-5">
+            <span aria-hidden="true" className="h-px w-5 shrink-0 bg-[#586a54] lg:w-9 lg:bg-[#f7d59c]" />
+            Studio Pointe Apartments · Hollywood
+          </motion.p>
+
+          <motion.h1
+            id="studio-pointe-hero-title"
+            variants={heroItem}
+            className="studio-hero-title font-display leading-[0.88] font-medium tracking-[-0.055em]"
           >
-            <motion.div
-              style={reducedMotion ? undefined : { scale: imageScale }}
-              className="absolute inset-0 origin-bottom"
-            >
-              {/* Inner wrapper handles the page-load zoom */}
-              <motion.div
-                initial={reducedMotion ? false : { opacity: 0, scale: 1.12 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1.8, ease: EASE }}
-                className="absolute inset-0"
-              >
-                <img
-                  src={hero}
-                  alt="Studio Pointe Apartments exterior"
-                  fetchPriority="high"
-                  draggable={false}
-                  className="absolute inset-0 h-full w-full object-cover object-bottom"
-                />
-                {!reducedMotion && (
-                  <motion.video
-                    src={cloud}
-                    autoPlay muted loop playsInline preload="metadata"
-                    aria-hidden="true" tabIndex={-1}
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[52%] w-full object-cover object-center"
-                    style={{
-                      y: cloudY,
-                      maskImage: "linear-gradient(to bottom, black 0%, black 52%, transparent 95%)",
-                      WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 52%, transparent 95%)",
-                    }}
-                  />
-                )}
-              </motion.div>
-            </motion.div>
+            Find your
+            <span className="mt-1 block italic text-[#475638] lg:text-[#fff0cc]">kind of home.</span>
+          </motion.h1>
 
-            <motion.div
-              style={reducedMotion ? undefined : { opacity: shadeOpacity }}
-              className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/25 via-transparent to-black/20"
+          <motion.p variants={heroItem} className="studio-hero-description mt-3.5 max-w-[34ch] text-sm leading-relaxed text-[#304038] lg:text-[#fffdf2] xl:mt-5 xl:text-base">
+            Studio and one-bedroom apartments in the heart of historic Hollywood.
+          </motion.p>
+
+          <motion.div variants={heroItem} className="studio-hero-actions mt-4 flex flex-wrap items-center gap-2 lg:gap-3 xl:mt-6">
+            <Link
+              to="/contact"
+              className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#323e2a] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#24301e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#323e2a] lg:bg-[#fff5df] lg:text-[#233127] lg:hover:bg-white lg:focus-visible:outline-white xl:min-h-12 xl:gap-3 xl:px-5 xl:text-sm"
+            >
+              Schedule a Tour
+              <ArrowUpRight aria-hidden="true" size={16} className="motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              to="/gallery"
+              className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#384836]/40 bg-[#f9f7ed]/65 px-3 text-xs font-semibold text-[#263526] transition-colors hover:bg-[#f9f7ed] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#323e2a] lg:border-white/65 lg:bg-[#173651]/45 lg:text-white lg:hover:bg-[#173651]/85 lg:focus-visible:outline-white xl:min-h-12 xl:gap-3 xl:px-5 xl:text-sm"
+            >
+              Explore Gallery
+              <ArrowRight aria-hidden="true" size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+            </Link>
+          </motion.div>
+        </motion.div>
+
+        <div className="studio-hero-scene">
+          <picture className="studio-hero-photo">
+            <source
+              media="(min-width: 64rem) and (max-height: calc(100vw / 3 + 84px))"
+              srcSet={heroPanorama}
+              width={2172}
+              height={518}
             />
+            <source
+              media="(min-width: 64rem), (min-width: 40rem) and (min-aspect-ratio: 4/3), (min-width: 34rem) and (max-height: 32rem) and (min-aspect-ratio: 4/3)"
+              srcSet={heroWide}
+              width={2172}
+              height={724}
+            />
+            <img
+              src={hero}
+              alt="Street-level view of the Studio Pointe Apartments exterior and its palm trees"
+              width={1114}
+              height={828}
+              fetchPriority="high"
+              decoding="async"
+              draggable={false}
+              className="studio-hero-exterior pointer-events-none"
+            />
+          </picture>
 
-            <motion.div
-              variants={heroStagger}
-              initial={reducedMotion ? false : "hidden"}
-              animate="show"
-              style={reducedMotion ? undefined : { visibility: textVisibility }}
-              className="absolute inset-x-0 top-[12%] z-10 mx-auto max-w-5xl px-5 text-center text-white sm:top-[18%] sm:px-10"
-            >
-              <motion.div style={textLayer(eyebrowY)}>
-                <motion.p variants={heroItem} className="mb-5 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/90">
-                  Studio Pointe Apartments · Hollywood
-                </motion.p>
-              </motion.div>
+          <div
+            id="studio-pointe-sky"
+            aria-hidden="true"
+            data-paused={skyPaused}
+            className="studio-hero-sky pointer-events-none absolute"
+          >
+            <img src={cloud} alt="" draggable={false} className="studio-hero-cloud studio-hero-cloud-high" />
+            <img src={cloud} alt="" draggable={false} className="studio-hero-cloud studio-hero-cloud-low" />
+            <picture className="studio-hero-flock">
+              <source media="(prefers-reduced-motion: reduce)" srcSet={birdsStill} />
+              <img
+                src={skyPaused ? birdsStill : birds}
+                alt=""
+                width={228}
+                height={105}
+                draggable={false}
+                className="h-auto w-full"
+              />
+            </picture>
+          </div>
 
-              <motion.div style={textLayer(headlineY, { scale: headlineScale })}>
-                <motion.h1 variants={heroItem} className="font-display text-[clamp(3rem,7vw,7rem)] font-normal leading-[0.98] tracking-[-0.055em]">
-                  Find your <span className="italic text-[#F0E7B7]">kind of home.</span>
-                </motion.h1>
-              </motion.div>
-
-              <motion.div style={textLayer(bodyY)}>
-                <motion.p variants={heroItem} className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/95 sm:text-base">
-                  Thoughtfully designed studio and one-bedroom apartments in the heart of historic Hollywood.
-                </motion.p>
-                <motion.div variants={heroItem} className="mt-7 flex flex-wrap justify-center gap-4">
-                  <Link to="/contact" className="inline-flex min-h-12 items-center gap-3 bg-[#F9F7F2] px-6 text-sm font-medium text-[#505728] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#E9E8D9]">
-                    <CalendarDays size={18} /> Schedule a Tour <ArrowUpRight size={16} />
-                  </Link>
-                  <Link to="/gallery" className="inline-flex min-h-12 items-center gap-3 border border-white/70 px-6 text-sm text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/15">
-                    Explore Gallery <ArrowRight size={16} />
-                  </Link>
-                </motion.div>
-              </motion.div>
-            </motion.div>
-
-            <motion.button
-              style={reducedMotion ? undefined : { opacity: textOpacity, visibility: textVisibility }}
+          <div className="studio-hero-controls absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 text-white">
+            <button
               type="button"
               onClick={scrollToExperience}
-              className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-3 text-white"
+              className="group inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/35 bg-[#1e2420]/80 text-xs font-semibold backdrop-blur-sm transition-colors hover:bg-[#1e2420] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:px-4"
             >
-              <span className="whitespace-nowrap text-[10px] uppercase tracking-[0.22em]">Discover Studio Pointe</span>
-              <motion.span
-                animate={reducedMotion ? undefined : { y: [0, 6, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-white/70"
+              <ArrowDown aria-hidden="true" size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5" />
+              <span className="sr-only lg:not-sr-only">Discover Studio Pointe</span>
+            </button>
+
+            {!reducedMotion && (
+              <button
+                type="button"
+                aria-label={skyPaused ? "Play sky animation" : "Pause sky animation"}
+                aria-controls="studio-pointe-sky"
+                onClick={() => setSkyPaused((paused) => !paused)}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/35 bg-[#1e2420]/80 backdrop-blur-sm transition-colors hover:bg-[#1e2420] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:hidden"
               >
-                <ArrowDown size={20} />
-              </motion.span>
-            </motion.button>
-          </motion.div>
-
-          {!reducedMotion && (
-            <motion.div
-              aria-hidden="true"
-              style={{ opacity: captionOpacity }}
-              className="pointer-events-none absolute inset-x-0 bottom-[3%] px-4 text-center"
-            >
-              <motion.p style={{ y: captionEyebrowY }} className="text-[10px] uppercase tracking-[0.25em] text-[#777C4C]">
-                The Studio Pointe Experience
-              </motion.p>
-              <div className="mt-2 overflow-hidden pb-2">
-                <motion.p style={{ y: captionTitleY }} className="font-display text-[clamp(2rem,5vw,4.5rem)] leading-none text-[#505728]">
-                  Your <span className="italic">Hollywood.</span>
-                </motion.p>
-              </div>
-            </motion.div>
-          )}
-
-          {!reducedMotion && (
-            <motion.div
-              aria-hidden="true"
-              style={{ scaleX: progress, opacity: progressOpacity }}
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-[2px] origin-left bg-[#777C4C]"
-            />
-          )}
+                {skyPaused ? <Play aria-hidden="true" size={16} /> : <Pause aria-hidden="true" size={16} />}
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -762,6 +687,7 @@ export default function Hero() {
       ============================================ */}
 
       <section
+        id="studio-pointe-experience"
         ref={experienceRef}
         className="
           relative isolate scroll-mt-24

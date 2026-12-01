@@ -40,7 +40,7 @@
     "src": "node_modules/leaflet/dist/images/marker-icon.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BTDQiyzG.css",
+    "file": "assets/app-BBx1Onc4.css",
     "name": "app",
     "names": [
       "app.css"
@@ -140,23 +140,47 @@
     "file": "assets/map-PmACx0yL.webp",
     "src": "resources/images/map.webp"
   },
-  "resources/images/sphero.png": {
-    "file": "assets/sphero-zA8CejA1.png",
-    "src": "resources/images/sphero.png"
+  "resources/images/studio-pointe-birds-still.webp": {
+    "file": "assets/studio-pointe-birds-still-D7rNc4lQ.webp",
+    "src": "resources/images/studio-pointe-birds-still.webp"
+  },
+  "resources/images/studio-pointe-birds.gif": {
+    "file": "assets/studio-pointe-birds-CbF3b5kX.gif",
+    "src": "resources/images/studio-pointe-birds.gif"
+  },
+  "resources/images/studio-pointe-cloud.webp": {
+    "file": "assets/studio-pointe-cloud-NPW1AaZT.webp",
+    "src": "resources/images/studio-pointe-cloud.webp"
+  },
+  "resources/images/studio-pointe-exterior-desktop.webp": {
+    "file": "assets/studio-pointe-exterior-desktop-DSITnyV2.webp",
+    "src": "resources/images/studio-pointe-exterior-desktop.webp"
+  },
+  "resources/images/studio-pointe-exterior-panorama.webp": {
+    "file": "assets/studio-pointe-exterior-panorama-056rK67d.webp",
+    "src": "resources/images/studio-pointe-exterior-panorama.webp"
+  },
+  "resources/images/studio-pointe-exterior.webp": {
+    "file": "assets/studio-pointe-exterior-Bn_XyKkj.webp",
+    "src": "resources/images/studio-pointe-exterior.webp"
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-Cdy8JA8q.js",
+    "file": "assets/app-_6Vfv-Op.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
     "css": [
-      "assets/app-1DTFk8zz.css"
+      "assets/app-BfGYG5yS.css"
     ],
     "assets": [
-      "assets/sphero-zA8CejA1.png",
+      "assets/studio-pointe-exterior-Bn_XyKkj.webp",
+      "assets/studio-pointe-exterior-desktop-DSITnyV2.webp",
+      "assets/studio-pointe-exterior-panorama-056rK67d.webp",
       "assets/5-DGjjKXdG.webp",
       "assets/13-D5PPO1Sf.webp",
-      "assets/clhero-yvtbBoeR.mp4",
+      "assets/studio-pointe-cloud-NPW1AaZT.webp",
+      "assets/studio-pointe-birds-CbF3b5kX.gif",
+      "assets/studio-pointe-birds-still-D7rNc4lQ.webp",
       "assets/flower-dmDb5xdw.mp4",
       "assets/6-D-NdCrDn.webp",
       "assets/1-D0V_ePP0.webp",
@@ -184,10 +208,6 @@
       "assets/layers-2x-Bpkbi35X.png",
       "assets/marker-icon-hN30_KVU.png"
     ]
-  },
-  "resources/video/clhero.mp4": {
-    "file": "assets/clhero-yvtbBoeR.mp4",
-    "src": "resources/video/clhero.mp4"
   },
   "resources/video/flower.mp4": {
     "file": "assets/flower-dmDb5xdw.mp4",

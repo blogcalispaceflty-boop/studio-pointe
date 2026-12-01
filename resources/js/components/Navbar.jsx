@@ -484,6 +484,7 @@ export default function Navbar() {
                 <Logo
                   variant="horizontal"
                   color="#292D1B"
+                  className="origin-left max-[359px]:scale-[0.74]"
                 />
               </div>
             </Link>
